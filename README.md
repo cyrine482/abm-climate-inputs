@@ -1,14 +1,16 @@
-# Climate & environmental data pipeline — Tunisia 🌍
+# Climate & environmental data pipeline — Tunisia 
 
-Prepares climate and environmental data for **vector-borne disease models** in Tunisia
-(Sidi Bouzid case study, zoonotic cutaneous leishmaniasis). It does three things:
+Prepares climate and environmental data for **vector-borne disease models toolbox** in Tunisia
+ developed within the "Climate and Health Accelerator Project"" supported by the Pasteur Network and co-funded bu the Rockefeller Foundation and the Institute of Philanthropy. It does three things:
 
 * **GAMA agent-based models:** hourly GeoTIFFs in **EPSG:32632**: air and soil temperature
   (t2m, stl2, stl3), relative humidity, soil moisture, hourly rain and wind speed/direction,
   all on one 1 km grid, plus a wind CSV.
 * **Bioclimatic map:** the Emberger classification of Tunisia from ERA5-Land.
 * **Species distribution models:** MaxEnt models for the reservoirs *Psammomys obesus* and
-  *Meriones shawi*. Outputs are a GeoTIFF, a QGIS style (`.qml`) and a map.
+  *Meriones shawi*. Outputs are a GeoTIFF, a QGIS style (`.qml`) and a map, the occurence data were extracted from litterature 
+* The downloads and hourly processing need your CDS / Earth Engine
+credentials and hundreds of GB of disk, so run them on your own computer or the server.
 
 It comes with a **graphical interface** (Streamlit), a **command-line interface**, tests and CI.
 
@@ -68,7 +70,7 @@ git-ignored, so your paths and project IDs stay private. The most important sett
 
 ```yaml
 project:
-  data_root: ../data      # or e.g. C:/Users/Cyrine/Documents/climate_data
+  data_root: ../data      
 ```
 
 Every other path is relative to `data_root`. If your existing data are already organised
@@ -107,7 +109,7 @@ on the server) is more comfortable than keeping a browser tab open.
 | Layers & SDM | `align-layers` | `layers/aligned/*.tif`, all on one 1 km UTM grid |
 | | `sdm` | `outputs/sdm/` suitability tif + qml + png + model + summary |
 
-All file names are in **UTC** (Tunisia = UTC+1). Steps can be re-run safely: finished work is skipped.
+All file names are in **UTC** (Tunisia = UTC+1). Steps can be re-run safely: already downloaded data is skipped.
 
 ## 6. Repository layout
 
@@ -139,23 +141,13 @@ The tests build a small synthetic ERA5-Land dataset and run the real steps on it
 UTM, moisture, monthly GeoTIFFs, alignment and SDM. They also run every GUI page. GitHub Actions
 runs them on Linux and Windows at each push.
 
-## 8. Putting the interface online (optional)
 
-The app can be deployed from this GitHub repository on **Streamlit Community Cloud**
-(<https://share.streamlit.io>, free), which gives you a public link. That is useful to show the
-pipeline and the outputs. The downloads and hourly processing need your CDS / Earth Engine
-credentials and hundreds of GB of disk, so run them on your own computer or the server.
 
-## 9. What changed compared with the notebooks
-
-See [docs/CHANGES_FROM_NOTEBOOKS.md](docs/CHANGES_FROM_NOTEBOOKS.md): the notebook → step mapping,
-8 bug fixes (e.g. the temperature-download check, the MODIS fill value, the layer grid, categorical
-land cover), the ~140× faster NDVI gap filling, and points to check in the occurrence data.
 
 ## Citation
 
 Chenaoui C. (2026). *Climate & environmental data pipeline for vector-borne disease modelling in
-Tunisia* (v1.0.0). Institut Pasteur de Tunis. https://github.com/<your-account>/climate-data-pipeline-tunisia
+Tunisia* (v1.0.0). Climate and Health Accelerator Project, Pasteur Network. Institut Pasteur de Tunis. https://github.com/cyrine482/climate-data-pipeline
 
 Data: ERA5 and ERA5-Land (Copernicus Climate Change Service), MODIS MOD13Q1 (NASA LP DAAC),
 Sentinel-2 (ESA/Copernicus), ALOS AW3D30 (JAXA), CHIRPS (UCSB-CHG), SoilGrids and the Global Soil
