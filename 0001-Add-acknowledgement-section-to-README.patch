@@ -1,0 +1,25 @@
+From dde615754877313c4e637930a0710e0fe9703c25 Mon Sep 17 00:00:00 2001
+From: Cyrine Chenaoui <cyrine.chenaoui@gmail.com>
+Date: Tue, 8 Dec 2026 19:09:34 +0100
+Subject: [PATCH] Update to README
+
+---
+ README.md | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/README.md b/README.md
+index 45d4b6b..1cfcee8 100644
+--- a/README.md
++++ b/README.md
+@@ -183,6 +183,12 @@ Data: ERA5 and ERA5-Land (Copernicus Climate Change Service), MODIS MOD13Q1 (NAS
+ Sentinel-2 (ESA/Copernicus), ALOS AW3D30 (JAXA), CHIRPS (UCSB-CHG), SoilGrids and the Global Soil
+ Salinity Map (ISRIC), ESA WorldCover, GADM.
+ 
++## Acknowledgement
++
++The original data-preparation notebooks were written by Cyrine Chenaoui.
++The graphical interface were developed with the assistance of Claude, and reviewed by the author.
++
+ -- 
+2.43.0
+
