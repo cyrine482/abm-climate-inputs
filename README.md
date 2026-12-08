@@ -124,24 +124,11 @@ All file names are in **UTC** (Tunisia = UTC+1). Steps can be re-run safely: alr
 │   ├── config.py · utils.py · cli.py
 ├── config/config.example.yaml
 ├── data/inputs/            occurrence CSV (+ your boundary / WorldCover files)
-├── notebooks/original/     the original notebooks (reference)
-├── tests/                  synthetic-data tests (no download needed)
+├── notebooks/original/     the original notebooks 
 ├── docs/CHANGES_FROM_NOTEBOOKS.md
 ├── environment.yml · requirements.txt · pyproject.toml
 └── run_app.bat · run_app.sh
 ```
-
-## 7. Tests
-
-```bash
-pytest -q
-```
-
-The tests build a small synthetic ERA5-Land dataset and run the real steps on it: extraction,
-UTM, moisture, monthly GeoTIFFs, alignment and SDM. They also run every GUI page. GitHub Actions
-runs them on Linux and Windows at each push.
-
-
 
 
 ## Citation
@@ -152,7 +139,3 @@ Tunisia* (v1.0.0). Climate and Health Accelerator Project, Pasteur Network. Inst
 Data: ERA5 and ERA5-Land (Copernicus Climate Change Service), MODIS MOD13Q1 (NASA LP DAAC),
 Sentinel-2 (ESA/Copernicus), ALOS AW3D30 (JAXA), CHIRPS (UCSB-CHG), SoilGrids and the Global Soil
 Salinity Map (ISRIC), ESA WorldCover, GADM.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
