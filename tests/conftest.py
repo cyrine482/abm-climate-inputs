@@ -108,6 +108,21 @@ def synthetic_project(tmp_path_factory):
     lc = np.choose((xx // 30 + yy // 30) % 5, [10, 20, 30, 40, 60])
     write_raster(data / "inputs/worldcover_sidi_bouzid_clip.tif", lc, w, n, 0.005, nodata=0, dtype="uint8")
 
+    # ERA5 wind (0.25°): last day of 1990 + first day of 1991, with the string expver coord of real files
+    wl, wo = np.round(np.arange(37.0, 29.99, -0.25), 2), np.round(np.arange(7.0, 12.01, 0.25), 2)
+    wdir = data / "raw/era5_wind"
+    wdir.mkdir(parents=True)
+    for year, t0 in ((1990, "1990-12-31"), (1991, "1991-01-01")):
+        wt = pd.date_range(t0, periods=24, freq="h")
+        u = np.full((24, wl.size, wo.size), 3.0, "float32")
+        v = np.full((24, wl.size, wo.size), -4.0, "float32")          # from the north-west-ish
+        u[:, :, wo > 10] = 0.0                                          # east: pure northerly wind
+        xr.Dataset({"u10": (("valid_time", "latitude", "longitude"), u),
+                    "v10": (("valid_time", "latitude", "longitude"), v)},
+                   coords={"valid_time": wt, "latitude": wl, "longitude": wo,
+                           "expver": ("valid_time", np.array(["0001"] * 24))}
+                   ).to_netcdf(wdir / f"ERA5_Tunisia_wind_{year}.nc")
+
     shutil.copy(OCC_CSV, data / "inputs/sidi_bouzid_occurrence_for_SDM.csv")
 
     cfg = yaml.safe_load((REPO / "config" / "config.example.yaml").read_text())
@@ -116,6 +131,7 @@ def synthetic_project(tmp_path_factory):
     cfg["region"]["boundary"] = ""
     cfg["reproject_utm"].update(start_year=1990, end_year=1990)
     cfg["moisture_tifs"].update(start_year=1990, end_year=1990)
+    cfg["wind"].update(start_year=1990, end_year=1991)
     cfg["era5land_monthly"].update(start_year=2014, end_year=2015)
     cfg["align"]["static_layers"] = cfg["align"]["static_layers"][:3]
     cfg["sdm"].update(n_background=800, loo_background_sample=50)

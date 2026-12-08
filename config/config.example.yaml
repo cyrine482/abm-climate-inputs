@@ -75,6 +75,24 @@ soil:
   soilgrids_depth: 0-5cm
 
 # ---------------------------------------------------------------- PROCESSING
+wind:                          # ERA5 wind: checks, speed/direction, GeoTIFFs, CSV for GAMA
+  in_dir: raw/era5_wind
+  pattern: ERA5_Tunisia_wind_*.nc
+  out_dir: processed/wind      # speed_dir_nc/, tif/, CSVs and the check report go here
+  start_year: 1990
+  end_year: 2025
+  merge_all_years: false       # wind-check: also write era5_wind_allyears.nc (~2 GB)
+  tif_variables: [wind_speed, wind_dir]
+  clip_to_region: false        # true -> EPSG:4326 TIFs cover the region only
+  utm_grid: t2m                # t2m = exactly the t2m_32632 grid (run reproject-utm first); own = wind envelope
+  utm_res_m: 5000              # only for utm_grid: own
+  name_style: timestamp        # timestamp: wind_speed_YYYYMMDD_HH.tif ; index: old ..._speed_hour_0001.tif
+  csv:
+    name: era5_wind
+    mode: mean                 # mean = average of the cells in bbox ; point = nearest cell to point
+    bbox: [30.0, 37.0, 7.0, 12.0]   # lat_min, lat_max, lon_min, lon_max (one ERA5 cell = 0.25°)
+    point: [35.0, 9.5]         # lat, lon
+
 extract_region:                # Tunisia hourly NetCDF -> region NetCDF + hourly GeoTIFFs (EPSG:4326)
   in_dir: raw/era5land_tunisia
   out_dir: processed/sidi_bouzid

@@ -79,7 +79,8 @@ with tab_raster:
         with right:
             st.table(pd.Series(info, name="value").astype(str))
             if a.count():
-                stats = {"min": a.min(), "mean": a.mean(), "max": a.max(), "valid pixels": int(a.count())}
+                stats = {"min": a.min(), "mean": a.mean(), "max": a.max(), "valid pixels": int(a.count()),
+                         "valid %": 100 * a.count() / a.size}
                 st.table(pd.Series(stats, name="value").map(lambda v: f"{v:.4g}"))
             cmap = st.selectbox("Colour map", ["viridis", "magma", "RdYlBu_r", "YlGnBu", "terrain", "tab10"])
             st.download_button("Download this GeoTIFF", path.read_bytes(), file_name=name)
@@ -94,7 +95,9 @@ with tab_raster:
 # --------------------------------------------------------------- time series
 with tab_ts:
     st.markdown("Read one pixel through the hourly GeoTIFFs (`<var>_YYYYMMDD_HH.tif`, UTC).")
-    tif_root = cfg.path(cfg.section("reproject_utm")["tif_dir"])
+    roots = {"Temperature & moisture": cfg.path(cfg.section("reproject_utm")["tif_dir"]),
+             "Wind": cfg.path(cfg.section("wind")["out_dir"]) / "tif"}
+    tif_root = roots[st.radio("Data", list(roots), horizontal=True)]
     variables = subdirs(tif_root)
     if not variables:
         st.info(f"No hourly GeoTIFF folders yet in {tif_root}. Run the Process steps first.")

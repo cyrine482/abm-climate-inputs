@@ -125,6 +125,13 @@ def run_step(cfg: Config, step: Step, height: int = 320):
     return code
 
 
+SECTION_TITLES = {
+    "wind": "Wind: checks, speed & direction, GeoTIFFs, CSV",
+    "modis_ndvi": "MODIS NDVI (MOD13Q1)",
+    "gee": "Google Earth Engine exports (DSM, Sentinel-2 NDVI, CHIRPS)",
+}
+
+
 def steps_page(group: str, intro: str):
     """Generic page: one block per config section, with its steps' Run buttons."""
     cfg = page_setup(group)
@@ -137,7 +144,9 @@ def steps_page(group: str, intro: str):
 
     for section, sec_steps in sections.items():
         st.divider()
-        st.subheader(" · ".join(s.title for s in sec_steps))
+        st.subheader(SECTION_TITLES.get(section, " · ".join(s.title for s in sec_steps)))
+        if len(sec_steps) > 1:
+            st.markdown("  →  ".join(f"`{s.name}`" for s in sec_steps))
         needs = {s.needs for s in sec_steps if s.needs}
         if needs:
             st.caption("Needs: " + ", ".join(sorted(needs)))
@@ -167,6 +176,7 @@ TRACKED = [
     ("Hourly wind (Tunisia)", "era5_wind", "out_dir"),
     ("Monthly GeoTIFFs", "era5land_monthly", "tif_dir"),
     ("Soil layers", "soil", "out_dir"),
+    ("Wind products", "wind", "out_dir"),
     ("Region hourly GeoTIFFs", "extract_region", "out_dir"),
     ("MODIS NDVI mosaics", "modis_ndvi", "mosaic_dir"),
     ("Bioclimatic map", "bioclimatic", "out_dir"),

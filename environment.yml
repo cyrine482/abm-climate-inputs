@@ -11,6 +11,7 @@ dependencies:
   - rasterio
   - rioxarray
   - xarray
+  - dask
   - netcdf4
   - pyproj
   - geopandas

@@ -1,6 +1,6 @@
 # What changed compared with the original notebooks
 
-All 18 original notebooks are kept, unchanged except for cleared outputs, in
+All 24 original notebooks are kept, unchanged except for cleared outputs, in
 [`notebooks/original/`](../notebooks/original). Their code now lives in the
 `climpipe` package. Each step can be run from the GUI or from the command line.
 
@@ -16,6 +16,10 @@ All 18 original notebooks are kept, unchanged except for cleared outputs, in
 | download_ndvi_google_earth_sentinel | `download/gee.py` | `gee-ndvi-sentinel` |
 | *(new: the monthly CHIRPS/ERA5 script was not uploaded)* | `download/gee.py`, `download/era5land_monthly.py` | `gee-chirps-monthly`, `download-era5land-monthly` |
 | Soil_data_download | `download/soil.py` | `download-soil` |
+| wind_analysis, verify_clipped_wind_data | `process/wind.py` | `wind-check` |
+| retransform | `process/wind.py` | `wind-speed-dir` |
+| Cpmuting_speed_and_direction, verifying_the_projection | `process/wind.py` | `wind-tifs` (checks: Explore → Raster viewer) |
+| transform_wind_nc_csv | `process/wind.py` | `wind-csv` |
 | Extract_sidi_bouzid_t2m_tifs | `process/extract_region.py` | `extract-region` |
 | t2m_projected, s2tl_projected, stl3_projected | `process/reproject_utm.py` | `reproject-utm` |
 | moisture_to_tif_32632 | `process/moisture_tifs.py` | `moisture-tifs` |
@@ -48,6 +52,19 @@ All 18 original notebooks are kept, unchanged except for cleared outputs, in
 8. **Partial-dependence plot crashed** on float32 data (elapid). The data is now cast to float64.
 
 ## Improvements
+
+* **Wind:**
+  * GeoTIFF names now carry the UTC date and hour (`wind_speed_YYYYMMDD_HH.tif` in `<year>/`
+    folders) instead of `hour_0001`, which lost the date. `name_style: index` keeps the old names
+    for GAMA code that already reads them.
+  * The UTM GeoTIFFs can use exactly the `t2m_32632` grid (`utm_grid: t2m`), so wind,
+    temperature and moisture line up in GAMA. They use nearest neighbour only, because
+    averaging angles is wrong (350° and 10° do not average to 180°).
+  * The all-years merge only reads `ERA5_Tunisia_wind_*.nc`. With the old `*.nc` pattern, a
+    re-run also read its own `era5_wind_allyears.nc` and the `speed_dir_*` files.
+  * Daily CSV: `speed` is the speed of the daily-mean vector (as before), which is lower than the
+    real mean wind when the direction changes during the day. `speed_mean` (mean of the hourly
+    speeds) and `dir` are added. The hourly CSV keeps exactly `time, u10, v10` for GAMA.
 
 * **NDVI gap filling is ~140× faster.** It is the same linear interpolation + Savitzky–Golay
   filter, vectorised over whole chunks. A test checks the result is identical to the notebook's

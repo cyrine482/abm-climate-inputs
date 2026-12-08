@@ -4,7 +4,8 @@ Prepares climate and environmental data for **vector-borne disease models** in T
 (Sidi Bouzid case study, zoonotic cutaneous leishmaniasis). It does three things:
 
 * **GAMA agent-based models:** hourly GeoTIFFs in **EPSG:32632**: air and soil temperature
-  (t2m, stl2, stl3), relative humidity, soil moisture and hourly rain, all on one 1 km grid.
+  (t2m, stl2, stl3), relative humidity, soil moisture, hourly rain and wind speed/direction,
+  all on one 1 km grid, plus a wind CSV.
 * **Bioclimatic map:** the Emberger classification of Tunisia from ERA5-Land.
 * **Species distribution models:** MaxEnt models for the reservoirs *Psammomys obesus* and
   *Meriones shawi*. Outputs are a GeoTIFF, a QGIS style (`.qml`) and a map.
@@ -53,7 +54,7 @@ five pages:
 |---|---|
 | **Home** | Pipeline diagram, data status, project and region settings, full YAML editor |
 | **Download** | ERA5-Land hourly / moisture / monthly, ERA5 wind, Earth Engine exports, soil |
-| **Process** | Region extraction, reprojection to EPSG:32632, moisture GeoTIFFs, MODIS NDVI, bioclimatic map |
+| **Process** | Region extraction, reprojection to EPSG:32632, moisture GeoTIFFs, wind (speed, direction, CSV), MODIS NDVI, bioclimatic map |
 | **Layers & SDM** | Align all predictors on one grid; run MaxEnt |
 | **Explore outputs** | Raster viewer, hourly time series at a point (CSV export), figures, occurrence map |
 
@@ -99,6 +100,8 @@ on the server) is more comfortable than keeping a browser tab open.
 | Process | `extract-region` | `processed/sidi_bouzid/nc/…`, `tif/<var>/<year>/<var>_YYYYMMDD_HH.tif` (EPSG:4326, °C) |
 | | `reproject-utm` | `tif/<var>_32632/<year>/…` (nearest neighbour, values unchanged) |
 | | `moisture-tifs` | `tif/{rh,swvl1,swvl2,tp}_32632/<year>/…` (same grid as t2m) |
+| | `wind-check` → `wind-speed-dir` → `wind-tifs` | `processed/wind/` report, speed/direction NetCDF, `tif/{wind_speed,wind_dir}[_32632]/<year>/…` |
+| | `wind-csv` | `processed/wind/era5_wind_hourly.csv` (time, u10, v10 for GAMA) + daily CSV |
 | | `modis-check` → `modis-clean` → `modis-fill` → `modis-mosaic` | `processed/ndvi_modis/tunisia/NDVI_Tunisia_AYYYYDDD.tif` |
 | | `bioclimatic-map` | `outputs/bioclimatic/` Q, zones (tif + shp), map |
 | Layers & SDM | `align-layers` | `layers/aligned/*.tif`, all on one 1 km UTM grid |
@@ -114,7 +117,7 @@ All file names are in **UTC** (Tunisia = UTC+1). Steps can be re-run safely: fin
 │   └── pages/              Download · Process · Layers & SDM · Explore outputs
 ├── src/climpipe/           the pipeline
 │   ├── download/           ERA5, ERA5-Land, Earth Engine, soil
-│   ├── process/            extraction, UTM, moisture, MODIS NDVI, bioclimatic
+│   ├── process/            extraction, UTM, moisture, wind, MODIS NDVI, bioclimatic
 │   ├── sdm/                alignment, MaxEnt, QGIS styles
 │   ├── config.py · utils.py · cli.py
 ├── config/config.example.yaml
