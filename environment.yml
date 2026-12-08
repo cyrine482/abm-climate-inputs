@@ -1,0 +1,33 @@
+# conda env create -f environment.yml
+# conda activate climpipe
+# Everything comes from conda-forge, which avoids the conda/pip GDAL conflicts on Windows.
+name: climpipe
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - gdal                # MODIS HDF processing (osgeo)
+  - libgdal-hdf4        # HDF4 driver for MOD13Q1
+  - rasterio
+  - rioxarray
+  - xarray
+  - netcdf4
+  - pyproj
+  - geopandas
+  - shapely
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - pyyaml
+  - requests
+  - scikit-learn
+  - owslib
+  - earthengine-api
+  - cdsapi>=0.7.4
+  - streamlit>=1.35
+  - pytest
+  - pip
+  - pip:
+      - elapid
+      - -e .

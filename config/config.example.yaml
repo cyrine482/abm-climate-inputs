@@ -1,0 +1,148 @@
+# =============================================================================
+# Climate & environmental data pipeline — Tunisia / Sidi Bouzid
+# -----------------------------------------------------------------------------
+# Copy this file to config/config.yaml (the app does it for you on first start)
+# and edit it there. config.yaml is git-ignored, so your own paths and project
+# IDs never end up on GitHub.
+#
+# All relative paths below are relative to `project.data_root`.
+# `project.data_root` itself is relative to THIS file's folder.
+# =============================================================================
+
+project:
+  data_root: ../data          # put an absolute path here if your data lives elsewhere,
+                              # e.g. C:/Users/Cyrine/Documents/climate_data
+  threads: 8                  # parallel threads for writing GeoTIFFs
+
+region:
+  name: Sidi Bouzid
+  # Optional boundary file (any CRS). If it does not exist, bbox_wgs84 is used.
+  boundary: inputs/boundaries/Gouvernorat_Sidi_Bouzid.shp
+  bbox_wgs84: [9.0, 34.3, 10.2, 35.6]         # lon_min, lat_min, lon_max, lat_max
+  buffer_cells: 1                              # extra ERA5-Land cells around the region
+  mask_outside_polygon: false                  # true -> cells outside the polygon = nodata
+  tunisia_area: [37.6, 7.4, 30.1, 11.7]        # CDS request area: North, West, South, East
+                                               # (multiples of 0.1° = native ERA5-Land grid)
+  target_crs: EPSG:32632                       # WGS 84 / UTM zone 32N (used by GAMA)
+  res_m: 1000                                  # output pixel size in metres
+  nodata: -9999.0
+
+# ----------------------------------------------------------------- DOWNLOADS
+era5land_hourly:               # t2m (adults), stl2 / stl3 (immatures)
+  variables: [2m_temperature, soil_temperature_level_2, soil_temperature_level_3]
+  start_year: 1990
+  end_year: 2025
+  parallel_requests: 3         # CDS queues requests; 2-4 is reasonable
+  max_retries: 5
+  out_dir: raw/era5land_tunisia
+
+era5land_moisture:             # humidity, soil moisture, rain (hourly)
+  variables: [2m_dewpoint_temperature, volumetric_soil_water_layer_1,
+              volumetric_soil_water_layer_2, total_precipitation]
+  start_year: 1990
+  end_year: 2025
+  out_dir: raw/era5land_moisture
+
+era5_wind:                     # ERA5 single levels, 0.25°, one file per year
+  variables: [10m_u_component_of_wind, 10m_v_component_of_wind]
+  start_year: 1990
+  end_year: 2025
+  area: [37, 7, 30, 12]
+  out_dir: raw/era5_wind
+
+era5land_monthly:              # monthly means: bioclimatic map + SDM climate summaries
+  start_year: 2014
+  end_year: 2023
+  out_file: raw/era5land_monthly/era5land_monthly_tunisia.nc
+  tif_dir: processed/monthly_tifs   # ERA5Land_temp_YYYY_MM.tif / ERA5Land_precip_YYYY_MM.tif
+
+gee:                           # Google Earth Engine (exports go to your Google Drive)
+  project: your-earth-engine-project-id
+  drive_folder: EarthEngine
+  dsm_scale_m: 30
+  ndvi_years: [2022, 2023, 2024]
+  ndvi_dry_season_months: [7, 9]   # July to September (inclusive)
+  ndvi_cloud_cover_max: 40
+  ndvi_scale_m: 10
+  chirps_start_year: 2014
+  chirps_end_year: 2023
+  chirps_scale_m: 5000
+
+soil:
+  out_dir: raw/soil
+  salinity_year: 2016          # 1986, 1992, 2000, 2002, 2005, 2009 or 2016
+  soilgrids_properties: [clay, sand, silt]
+  soilgrids_depth: 0-5cm
+
+# ---------------------------------------------------------------- PROCESSING
+extract_region:                # Tunisia hourly NetCDF -> region NetCDF + hourly GeoTIFFs (EPSG:4326)
+  in_dir: raw/era5land_tunisia
+  out_dir: processed/sidi_bouzid
+  variables: [t2m, stl2, stl3]
+
+reproject_utm:                 # hourly GeoTIFFs EPSG:4326 -> EPSG:32632 (nearest, values unchanged)
+  tif_dir: processed/sidi_bouzid/tif
+  variables: [t2m, stl2, stl3]
+  start_year: 1990
+  end_year: 2026
+
+moisture_tifs:                 # raw moisture -> hourly rh / swvl1 / swvl2 / tp GeoTIFFs in EPSG:32632
+  raw_dir: raw/era5land_moisture
+  t2m_nc_dir: processed/sidi_bouzid/nc
+  t2m_template_dir: processed/sidi_bouzid/tif/t2m
+  out_dir: processed/sidi_bouzid/tif
+  variables: [rh, swvl1, swvl2, tp]
+  start_year: 1990
+  end_year: 2025
+
+modis_ndvi:                    # MOD13Q1 HDF -> cloud-masked, gap-filled, mosaicked NDVI
+  hdf_dir: raw/modis_mod13q1
+  clean_dir: processed/ndvi_modis/clean_wgs84
+  filled_dir: processed/ndvi_modis/filled
+  mosaic_dir: processed/ndvi_modis/tunisia
+  netcdf_dir: processed/ndvi_modis/netcdf
+  tiles: [h18v05, h18v06, h19v05, h19v06]
+  essential_tiles: [h18v05, h18v06]
+  bbox_wgs84: [7.2, 30.0, 11.9, 37.7]          # West, South, East, North
+  keep_reliability: [0, 1]                     # 0 = good, 1 = marginal
+  savgol_window: 7
+  savgol_polyorder: 2
+  chunk_rows: 150
+
+bioclimatic:                   # Emberger bioclimatic map of Tunisia
+  method: monthly_means        # monthly_means (as before) or hourly (true daily max/min, from era5land_hourly files)
+  out_dir: outputs/bioclimatic
+
+# ------------------------------------------------------------ LAYERS & SDM
+align:
+  out_dir: layers/aligned
+  temp_pattern: processed/monthly_tifs/ERA5Land_temp_*.tif
+  precip_pattern: processed/monthly_tifs/ERA5Land_precip_*.tif   # or e.g. CHIRPS/CHIRPS_precip_*.tif
+  # resampling: average for fine -> 1 km (NDVI 10 m, DSM 30 m, soil 250 m),
+  # bilinear for coarse -> 1 km (climate), mode for categories (land cover)
+  static_layers:
+    - {name: ndvi,        path: raw/gee/ndvi_dryseason_mean.tif,            resampling: average}
+    - {name: elevation,   path: raw/gee/Tunisia_DSM.tif,                    resampling: average}
+    - {name: landcover,   path: inputs/worldcover_sidi_bouzid_clip.tif,     resampling: mode}
+    - {name: clay_0-5cm,  path: raw/soil/clay_0-5cm_mean.tif,               resampling: average}
+    - {name: sand_0-5cm,  path: raw/soil/sand_0-5cm_mean.tif,               resampling: average}
+    - {name: silt_0-5cm,  path: raw/soil/silt_0-5cm_mean.tif,               resampling: average}
+    - {name: salinity,    path: raw/soil/salinity_2016_sidi_bouzid.tif,     resampling: average}
+
+sdm:
+  occurrences: inputs/sidi_bouzid_occurrence_for_SDM.csv
+  layers_dir: layers/aligned
+  out_dir: outputs/sdm
+  predictors: [elevation, landcover, ndvi,
+               temp_mean_annual_C, temp_seasonality_std100,
+               temp_max_warmest_month_C, temp_min_coldest_month_C,
+               precip_mean_annual_mm, precip_seasonality_cv]
+  # add soil layers when available: clay_0-5cm, sand_0-5cm, silt_0-5cm, salinity
+  categorical: [landcover]
+  species: []                  # empty = all species in the CSV
+  thin_to_one_per_cell: true   # remove duplicate presences in the same pixel
+  n_background: 10000
+  beta_multiplier: 2.5
+  transform: cloglog
+  random_seed: 42
+  loo_background_sample: 200

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "climpipe"
+version = "1.0.0"
+description = "Climate & environmental data preparation pipeline (ERA5, ERA5-Land, MODIS, Sentinel-2, SoilGrids) for vector-borne disease models in Tunisia, with a Streamlit GUI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Cyrine Chenaoui"}]
+dependencies = [
+  "numpy", "pandas", "scipy", "xarray", "netCDF4", "rasterio", "rioxarray", "pyproj",
+  "geopandas", "shapely", "matplotlib", "pyyaml", "requests",
+]
+
+[project.optional-dependencies]
+download = ["cdsapi>=0.7.4", "earthengine-api", "owslib"]
+sdm = ["elapid", "scikit-learn"]
+gui = ["streamlit>=1.35"]
+dev = ["pytest"]
+all = ["climpipe[download,sdm,gui,dev]"]
+
+[project.scripts]
+climpipe = "climpipe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

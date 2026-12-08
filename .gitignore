@@ -1,0 +1,30 @@
+# your personal config (paths, Earth Engine project) - the example stays in git
+config/config.yaml
+
+# data: never commit raw / processed data (hundreds of GB of hourly GeoTIFFs)
+data/*
+!data/inputs/
+data/inputs/*
+!data/inputs/sidi_bouzid_occurrence_for_SDM.csv
+!data/inputs/README.md
+*.nc
+*.hdf
+*.part
+*.ela
+
+# credentials
+.cdsapirc
+*.json.key
+credentials*.json
+
+# python / jupyter / os
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml
