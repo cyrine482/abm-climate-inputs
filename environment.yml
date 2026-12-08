@@ -26,7 +26,7 @@ dependencies:
   - owslib
   - earthengine-api
   - cdsapi>=0.7.4
-  - streamlit>=1.35
+  - streamlit>=1.50
   - pytest
   - pip
   - pip:

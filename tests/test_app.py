@@ -26,3 +26,13 @@ def test_run_button_executes_step(synthetic_project, monkeypatch):
     at = btn.click().run()
     assert not at.exception, at.exception
     assert any("finished" in s.value for s in at.success), [e.value for e in at.error]
+
+
+def test_read_only_mode_disables_run(synthetic_project, monkeypatch):
+    monkeypatch.setenv("CLIMPIPE_CONFIG", str(synthetic_project))
+    monkeypatch.setenv("CLIMPIPE_READONLY", "1")
+    monkeypatch.syspath_prepend(str(APP))
+    at = st_testing.AppTest.from_file(str(APP / "pages" / "2_Process.py"), default_timeout=60).run()
+    assert not at.exception
+    runs = [b for b in at.button if b.label.startswith("▶ Run")]
+    assert runs and all(b.disabled for b in runs)

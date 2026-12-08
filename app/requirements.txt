@@ -1,0 +1,20 @@
+# Dependencies for Streamlit Community Cloud (deploy with main file: app/Home.py).
+# Community Cloud looks for a dependency file next to the main file first, so this
+# light list is used instead of the conda environment.yml at the repository root.
+# The app finds the climpipe code in ../src by itself (no "pip install -e ." needed).
+streamlit>=1.50
+numpy
+pandas
+scipy
+xarray
+netCDF4
+rasterio
+rioxarray
+pyproj
+geopandas
+shapely
+matplotlib
+pyyaml
+requests
+elapid
+scikit-learn

@@ -6,7 +6,7 @@ Start with:   streamlit run app/Home.py
 import pandas as pd
 import streamlit as st
 import yaml
-from ui import data_status, edit_section, page_setup, save_section
+from ui import data_status, edit_section, page_setup, read_only, save_section
 
 cfg = page_setup("Home")
 
@@ -38,7 +38,7 @@ digraph {
 )
 
 st.subheader("Data status")
-st.dataframe(pd.DataFrame(data_status(cfg)), hide_index=True, use_container_width=True)
+st.dataframe(pd.DataFrame(data_status(cfg)), hide_index=True, width="stretch")
 
 st.subheader("Project & region settings")
 c1, c2 = st.columns(2)
@@ -48,14 +48,14 @@ with c1:
 with c2:
     st.markdown("**Region**")
     reg = edit_section(cfg, "region", columns=2)
-if st.button("Save project & region settings", type="primary"):
+if st.button("Save project & region settings", type="primary", disabled=read_only()):
     save_section(cfg, "project", proj)
     save_section(cfg, "region", reg)
     st.success(f"Saved to {cfg.source}")
 
 with st.expander("Edit the whole configuration file (YAML)"):
     raw = st.text_area("config.yaml", yaml.safe_dump(cfg.data, sort_keys=False, allow_unicode=True), height=500)
-    if st.button("Save YAML"):
+    if st.button("Save YAML", disabled=read_only()):
         try:
             cfg.data = yaml.safe_load(raw)
             cfg.save()

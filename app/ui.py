@@ -21,9 +21,22 @@ from climpipe.config import DEFAULT_CONFIG, Config  # noqa: E402
 
 
 # ------------------------------------------------------------------ config
+def read_only() -> bool:
+    """True on the public demo: set CLIMPIPE_READONLY=1 (env) or readonly = true (Streamlit secrets)."""
+    if os.environ.get("CLIMPIPE_READONLY", "").lower() in ("1", "true", "yes"):
+        return True
+    try:
+        return bool(st.secrets.get("readonly", False))
+    except Exception:
+        return False
+
+
 def page_setup(title: str, icon: str = "🌍"):
     st.set_page_config(page_title=f"{title} · Climate pipeline", page_icon=icon, layout="wide")
     cfg = get_config()
+    if read_only():
+        st.info("👀 Public demo (read-only): settings cannot be saved and steps cannot be run here. "
+                "Install the pipeline on your own computer to process data.", icon="ℹ️")
     with st.sidebar:
         st.caption("Configuration file")
         st.code(str(cfg.source), language=None)
@@ -87,6 +100,8 @@ def edit_section(cfg: Config, section: str, columns: int = 3) -> dict:
 
 
 def save_section(cfg: Config, section: str, edited: dict):
+    if read_only():
+        return
     cfg.data[section] = edited
     cfg.save()
 
@@ -162,7 +177,8 @@ def steps_page(group: str, intro: str):
         cols = st.columns(len(sec_steps))
         clicked = None
         for col, s in zip(cols, sec_steps):
-            if col.button(f"▶ Run {s.name}", key=f"run_{s.name}", use_container_width=True, type="primary"):
+            if col.button(f"▶ Run {s.name}", key=f"run_{s.name}", width="stretch", type="primary",
+                          disabled=read_only()):
                 clicked = s
         if clicked:
             save_section(cfg, section, edited)

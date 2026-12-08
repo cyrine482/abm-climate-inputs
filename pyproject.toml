@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 download = ["cdsapi>=0.7.4", "earthengine-api", "owslib"]
 sdm = ["elapid", "scikit-learn"]
-gui = ["streamlit>=1.35"]
+gui = ["streamlit>=1.50"]
 dev = ["pytest"]
 all = ["climpipe[download,sdm,gui,dev]"]
 

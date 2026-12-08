@@ -159,7 +159,7 @@ with tab_fig:
         st.info("No figures yet (bioclimatic map and SDM maps appear here).")
     for p in sorted(pngs):
         st.markdown(f"**{p.relative_to(root)}**")
-        st.image(str(p), use_container_width=True)
+        st.image(str(p), width="stretch")
     summary = cfg.path(cfg.section("sdm")["out_dir"]) / "sdm_summary.csv"
     if summary.exists():
         st.subheader("SDM summary")
@@ -177,4 +177,4 @@ with tab_occ:
         palette = {"Psammomys obesus": "#d62728", "Meriones shawi": "#1f77b4"}
         sub = sub.assign(color=sub["species"].map(palette).fillna("#2ca02c"))
         st.map(sub, latitude="lat", longitude="lon", color="color", size=400)
-        st.dataframe(sub.drop(columns="color"), hide_index=True, use_container_width=True)
+        st.dataframe(sub.drop(columns="color"), hide_index=True, width="stretch")
